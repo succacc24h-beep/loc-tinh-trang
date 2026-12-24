@@ -255,7 +255,7 @@
       <fieldset class="rules">
         <legend>Quy tắc tách dòng &amp; phân loại tự động</legend>
         <ul>
-          <li>Tự động tách dòng sau chữ 'TÌNH TRẠNG :' nếu bị dính 2 tài khoản trên 1 dòng.</li>
+          <li>Tự động tách dòng sau chữ 'TÌNH TRẠNG :' nếu bị dính 2 hoặc <strong>NHIỀU</strong> tài khoản trên 1 dòng.</li>
           <li><strong>File 1 (Trắng thông tin hoặc lỗi pass.txt):</strong> Đủ 4 yếu tố: SĐT : NO, EMAIL : NO, AUTHEN : NO, FB : NO</li>
           <li><strong>File 2 (DÍNH MAIL FB NO HOẶC DÍNH MAIL LKS.txt):</strong> Đủ 3 yếu tố: SĐT : NO, EMAIL : YES, AUTHEN : NO</li>
           <li><strong>File 3 (ACC FULL.txt):</strong> Chỉ cần có 1 yếu tố: SĐT : YES</li>
@@ -315,27 +315,30 @@
     });
 
     function splitMergedAccounts(text) {
-      // Tách các tài khoản bị dính chung trên 1 dòng sau 'TÌNH TRẠNG :'
-      const pattern = /(TÌNH TRẠNG\s*:?)\s*(?=[a-zA-Z0-9._-]+:[^|\s]+)/gi;
-      return text.replace(pattern, "TÌNH TRẠNG : 
-");
+      // Tách TẤT CẢ các tài khoản bị dính chung trên 1 dòng (2, 3, 10... tài khoản đều tách hết)
+      const pattern = /(TÌNH TRẠNG\s*:?)\s+(?=\S)/gi;
+      return text.replace(pattern, "TÌNH TRẠNG : \n");
     }
 
     function classifyLine(line) {
-      const upper = line.toUpperCase();
-      // Đảm bảo kiểm tra khớp ngay cả khi cuối dòng không có dấu cách sau NO/YES
-      const padded = upper + " ";
+      const lineUpper = line.toUpperCase();
 
-      const hasSdtNo = /SĐT\s*:\s*NO\s/.test(padded);
-      const hasSdtYes = /SĐT\s*:\s*YES\s/.test(padded);
-      const hasEmailNo = /EMAIL\s*:\s*NO\s/.test(padded);
-      const hasEmailYes = /EMAIL\s*:\s*YES\s/.test(padded);
-      const hasAuthenNo = /AUTHEN\s*:\s*NO\s/.test(padded);
-      const hasFbNo = /FB\s*:\s*NO\s/.test(padded);
+      const hasSdtNo = /SĐT\s*:\s*NO\b/.test(lineUpper);
+      const hasSdtYes = /SĐT\s*:\s*YES\b/.test(lineUpper);
+      const hasEmailNo = /EMAIL\s*:\s*NO\b/.test(lineUpper);
+      const hasEmailYes = /EMAIL\s*:\s*YES\b/.test(lineUpper);
+      const hasAuthenNo = /AUTHEN\s*:\s*NO\b/.test(lineUpper);
+      const hasFbNo = /FB\s*:\s*NO\b/.test(lineUpper);
 
+      // File 1: Đủ 4 thứ (SĐT : NO, EMAIL : NO, AUTHEN : NO, FB : NO)
       if (hasSdtNo && hasEmailNo && hasAuthenNo && hasFbNo) return 1;
+
+      // File 2: Đủ 3 thứ (SĐT : NO, EMAIL : YES, AUTHEN : NO)
       if (hasSdtNo && hasEmailYes && hasAuthenNo) return 2;
+
+      // File 3: Có 1 thứ (SĐT : YES)
       if (hasSdtYes) return 3;
+
       return 0;
     }
 
@@ -375,8 +378,7 @@
 
       try {
         const text = await file.text();
-        const rawLines = text.split(/?
-/);
+        const rawLines = text.split(/\r?\n/);
         const total = rawLines.length;
 
         const out1 = [];
@@ -391,8 +393,7 @@
           const rawLine = rawLines[i].trim();
           if (rawLine) {
             const cleanedBlock = splitMergedAccounts(rawLine);
-            const subLines = cleanedBlock.split("
-");
+            const subLines = cleanedBlock.split("\n");
 
             for (let j = 0; j < subLines.length; j++) {
               let line = subLines[j].trim();
@@ -428,15 +429,9 @@
           }
         }
 
-        const b1 = new Blob([out1.length ? out1.join("
-") + "
-" : ""], { type: "text/plain;charset=utf-8" });
-        const b2 = new Blob([out2.length ? out2.join("
-") + "
-" : ""], { type: "text/plain;charset=utf-8" });
-        const b3 = new Blob([out3.length ? out3.join("
-") + "
-" : ""], { type: "text/plain;charset=utf-8" });
+        const b1 = new Blob([out1.length ? out1.join("\n") + "\n" : ""], { type: "text/plain;charset=utf-8" });
+        const b2 = new Blob([out2.length ? out2.join("\n") + "\n" : ""], { type: "text/plain;charset=utf-8" });
+        const b3 = new Blob([out3.length ? out3.join("\n") + "\n" : ""], { type: "text/plain;charset=utf-8" });
 
         blobUrl1 = URL.createObjectURL(b1);
         blobUrl2 = URL.createObjectURL(b2);
@@ -453,8 +448,7 @@
         setTimeout(() => triggerDownload(blobUrl3, FILE3_NAME), 600);
       } catch (err) {
         statusText.textContent = "Có lỗi xảy ra!";
-        alert("Đã xảy ra lỗi khi xử lý file:
-" + (err && err.message ? err.message : String(err)));
+        alert("Đã xảy ra lỗi khi xử lý file:\n" + (err && err.message ? err.message : String(err)));
       } finally {
         runBtn.disabled = false;
       }
