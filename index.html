@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tool Tách & Lọc Tài Khoản Liên Quân - py Trần Phát Đẹp Trai</title>
+  <style>
+    :root {
+      --bg: #E8F5E9;
+      --header: #2E7D32;
+      --header-sub: #C8E6C9;
+      --primary: #1B5E20;
+      --btn: #388E3C;
+      --btn-hover: #2E7D32;
+      --card: #FFFFFF;
+      --soft: #F1F8E9;
+      --border: #A5D6A7;
+      --text: #1B5E20;
+      --link: #D32F2F;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Segoe UI", Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    header {
+      background-color: var(--header);
+      color: #FFFFFF;
+      text-align: center;
+      padding: 14px 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+    }
+
+    header .credit {
+      margin-top: 4px;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--header-sub);
+    }
+
+    .zalo-bar {
+      max-width: 760px;
+      margin: 10px auto 8px;
+      padding: 4px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .zalo-bar a {
+      color: var(--link);
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto 28px;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #333333;
+      padding: 18px 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .file-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .file-row input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #999999;
+      background: var(--soft);
+      color: #1C2833;
+      font-size: 13px;
+      border-radius: 3px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    button {
+      border: none;
+      border-radius: 3px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #FFFFFF;
+      background-color: var(--btn);
+      transition: background-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--btn-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    fieldset.rules {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 10px 14px 12px;
+      margin: 0 0 16px;
+    }
+
+    fieldset.rules legend {
+      font-weight: bold;
+      color: var(--primary);
+      padding: 0 6px;
+      font-size: 13px;
+    }
+
+    fieldset.rules ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #2E7D32;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 20px;
+      background: #DCEDC8;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--header);
+      transition: width 0.1s linear;
+    }
+
+    .status-text {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--btn);
+      margin-bottom: 12px;
+    }
+
+    .btn-run {
+      width: 100%;
+      background-color: var(--header);
+      font-size: 15px;
+      padding: 11px 16px;
+    }
+
+    .btn-run:hover:not(:disabled) {
+      background-color: var(--primary);
+    }
+
+    .stats {
+      text-align: center;
+      font-weight: bold;
+      color: var(--primary);
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    .download-bar {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .download-bar.show {
+      display: flex;
+    }
+
+    .download-bar button {
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+
+    .btn-dl-1 { background-color: #2E7D32; }
+    .btn-dl-2 { background-color: #0277BD; }
+    .btn-dl-3 { background-color: #EF6C00; }
+
+    .btn-dl-1:hover { background-color: #1B5E20; }
+    .btn-dl-2:hover { background-color: #01579B; }
+    .btn-dl-3:hover { background-color: #E65100; }
+
+    @media (max-width: 600px) {
+      .file-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .download-bar {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TOOL TÁCH DÒNG &amp; LỌC ACC LIÊN QUÂN</h1>
+    <div class="credit">py Trần Phát Đẹp Trai</div>
+  </header>
+
+  <div class="zalo-bar">
+    Box Zalo Thông Báo:
+    <a href="https://zalo.me/g/cynehp562" target="_blank" rel="noopener noreferrer">Click Vào (https://zalo.me/g/cynehp562)</a>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <label class="field-label" for="filePathDisplay">1. Chọn file dữ liệu đầu vào (.txt):</label>
+      <div class="file-row">
+        <input type="text" id="filePathDisplay" readonly placeholder="Chưa chọn file..." />
+        <input type="file" id="inputFile" accept=".txt" />
+        <button type="button" id="pickFileBtn">Chọn File</button>
+      </div>
+
+      <fieldset class="rules">
+        <legend>Quy tắc tách dòng &amp; phân loại tự động</legend>
+        <ul>
+          <li>Tự động tách dòng sau chữ 'TÌNH TRẠNG :' nếu bị dính 2 tài khoản trên 1 dòng.</li>
+          <li><strong>File 1 (Trắng thông tin hoặc lỗi pass.txt):</strong> Đủ 4 yếu tố: SĐT : NO, EMAIL : NO, AUTHEN : NO, FB : NO</li>
+          <li><strong>File 2 (DÍNH MAIL FB NO HOẶC DÍNH MAIL LKS.txt):</strong> Đủ 3 yếu tố: SĐT : NO, EMAIL : YES, AUTHEN : NO</li>
+          <li><strong>File 3 (ACC FULL.txt):</strong> Chỉ cần có 1 yếu tố: SĐT : YES</li>
+        </ul>
+      </fieldset>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="status-text" id="statusText">Sẵn sàng xử lý...</div>
+
+      <button type="button" class="btn-run" id="runBtn">BẮT ĐẦU TÁCH &amp; LỌC</button>
+
+      <div class="stats" id="statsText">
+        File 1: 0 &nbsp;|&nbsp; File 2: 0 &nbsp;|&nbsp; File 3: 0 &nbsp;|&nbsp; Không khớp: 0
+      </div>
+
+      <div class="download-bar" id="downloadBar">
+        <button type="button" class="btn-dl-1" id="dl1Btn">⬇ Tải File 1 (Trắng thông tin hoặc lỗi pass.txt)</button>
+        <button type="button" class="btn-dl-2" id="dl2Btn">⬇ Tải File 2 (DÍNH MAIL FB NO HOẶC DÍNH MAIL LKS.txt)</button>
+        <button type="button" class="btn-dl-3" id="dl3Btn">⬇ Tải File 3 (ACC FULL.txt)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILE1_NAME = "Trắng thông tin hoặc lỗi pass.txt";
+    const FILE2_NAME = "DÍNH MAIL FB NO HOẶC DÍNH MAIL LKS.txt";
+    const FILE3_NAME = "ACC FULL.txt";
+
+    const inputFileEl = document.getElementById("inputFile");
+    const filePathDisplay = document.getElementById("filePathDisplay");
+    const pickFileBtn = document.getElementById("pickFileBtn");
+    const progressBar = document.getElementById("progressBar");
+    const statusText = document.getElementById("statusText");
+    const runBtn = document.getElementById("runBtn");
+    const statsText = document.getElementById("statsText");
+    const downloadBar = document.getElementById("downloadBar");
+    const dl1Btn = document.getElementById("dl1Btn");
+    const dl2Btn = document.getElementById("dl2Btn");
+    const dl3Btn = document.getElementById("dl3Btn");
+
+    let blobUrl1 = null;
+    let blobUrl2 = null;
+    let blobUrl3 = null;
+
+    pickFileBtn.addEventListener("click", () => inputFileEl.click());
+
+    inputFileEl.addEventListener("change", () => {
+      const file = inputFileEl.files[0];
+      if (!file) {
+        filePathDisplay.value = "";
+        return;
+      }
+      const mb = (file.size / (1024 * 1024)).toFixed(2);
+      filePathDisplay.value = `${file.name} (${mb} MB)`;
+    });
+
+    function splitMergedAccounts(text) {
+      // Tách các tài khoản bị dính chung trên 1 dòng sau 'TÌNH TRẠNG :'
+      const pattern = /(TÌNH TRẠNG\s*:?)\s*(?=[a-zA-Z0-9._-]+:[^|\s]+)/gi;
+      return text.replace(pattern, "TÌNH TRẠNG : 
+");
+    }
+
+    function classifyLine(line) {
+      const upper = line.toUpperCase();
+      // Đảm bảo kiểm tra khớp ngay cả khi cuối dòng không có dấu cách sau NO/YES
+      const padded = upper + " ";
+
+      const hasSdtNo = /SĐT\s*:\s*NO\s/.test(padded);
+      const hasSdtYes = /SĐT\s*:\s*YES\s/.test(padded);
+      const hasEmailNo = /EMAIL\s*:\s*NO\s/.test(padded);
+      const hasEmailYes = /EMAIL\s*:\s*YES\s/.test(padded);
+      const hasAuthenNo = /AUTHEN\s*:\s*NO\s/.test(padded);
+      const hasFbNo = /FB\s*:\s*NO\s/.test(padded);
+
+      if (hasSdtNo && hasEmailNo && hasAuthenNo && hasFbNo) return 1;
+      if (hasSdtNo && hasEmailYes && hasAuthenNo) return 2;
+      if (hasSdtYes) return 3;
+      return 0;
+    }
+
+    function updateStats(c1, c2, c3, co) {
+      statsText.textContent = `File 1: ${c1.toLocaleString("vi-VN")}  |  File 2: ${c2.toLocaleString("vi-VN")}  |  File 3: ${c3.toLocaleString("vi-VN")}  |  Không khớp: ${co.toLocaleString("vi-VN")}`;
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    dl1Btn.addEventListener("click", () => { if (blobUrl1) triggerDownload(blobUrl1, FILE1_NAME); });
+    dl2Btn.addEventListener("click", () => { if (blobUrl2) triggerDownload(blobUrl2, FILE2_NAME); });
+    dl3Btn.addEventListener("click", () => { if (blobUrl3) triggerDownload(blobUrl3, FILE3_NAME); });
+
+    runBtn.addEventListener("click", async () => {
+      const file = inputFileEl.files[0];
+      if (!file) {
+        alert("Vui lòng chọn file dữ liệu đầu vào (.txt)!");
+        return;
+      }
+
+      if (blobUrl1) URL.revokeObjectURL(blobUrl1);
+      if (blobUrl2) URL.revokeObjectURL(blobUrl2);
+      if (blobUrl3) URL.revokeObjectURL(blobUrl3);
+      downloadBar.classList.remove("show");
+
+      runBtn.disabled = true;
+      progressBar.style.width = "0%";
+      statusText.textContent = "Đang đọc và xử lý dữ liệu...";
+      updateStats(0, 0, 0, 0);
+
+      try {
+        const text = await file.text();
+        const rawLines = text.split(/?
+/);
+        const total = rawLines.length;
+
+        const out1 = [];
+        const out2 = [];
+        const out3 = [];
+        let countOther = 0;
+
+        const CHUNK_SIZE = 5000;
+        let lastPct = -1;
+
+        for (let i = 0; i < total; i++) {
+          const rawLine = rawLines[i].trim();
+          if (rawLine) {
+            const cleanedBlock = splitMergedAccounts(rawLine);
+            const subLines = cleanedBlock.split("
+");
+
+            for (let j = 0; j < subLines.length; j++) {
+              let line = subLines[j].trim();
+              if (!line) continue;
+
+              if (line.toUpperCase().endsWith("TÌNH TRẠNG")) {
+                line = line + " : ";
+              }
+
+              const cat = classifyLine(line);
+              if (cat === 1) {
+                out1.push(line);
+              } else if (cat === 2) {
+                out2.push(line);
+              } else if (cat === 3) {
+                out3.push(line);
+              } else {
+                countOther++;
+              }
+            }
+          }
+
+          if (i % CHUNK_SIZE === 0 || i === total - 1) {
+            const pct = total > 0 ? Math.min(100, ((i + 1) / total) * 100) : 100;
+            const pctRounded = Math.floor(pct);
+            if (pctRounded !== lastPct || i === total - 1) {
+              lastPct = pctRounded;
+              progressBar.style.width = `${pct.toFixed(1)}%`;
+              statusText.textContent = `Đang xử lý... ${pct.toFixed(1)}%`;
+              updateStats(out1.length, out2.length, out3.length, countOther);
+              await new Promise(resolve => setTimeout(resolve, 0));
+            }
+          }
+        }
+
+        const b1 = new Blob([out1.length ? out1.join("
+") + "
+" : ""], { type: "text/plain;charset=utf-8" });
+        const b2 = new Blob([out2.length ? out2.join("
+") + "
+" : ""], { type: "text/plain;charset=utf-8" });
+        const b3 = new Blob([out3.length ? out3.join("
+") + "
+" : ""], { type: "text/plain;charset=utf-8" });
+
+        blobUrl1 = URL.createObjectURL(b1);
+        blobUrl2 = URL.createObjectURL(b2);
+        blobUrl3 = URL.createObjectURL(b3);
+
+        progressBar.style.width = "100%";
+        statusText.textContent = "Hoàn tất!";
+        updateStats(out1.length, out2.length, out3.length, countOther);
+        downloadBar.classList.add("show");
+
+        // Tự động tải 3 file kết quả
+        triggerDownload(blobUrl1, FILE1_NAME);
+        setTimeout(() => triggerDownload(blobUrl2, FILE2_NAME), 300);
+        setTimeout(() => triggerDownload(blobUrl3, FILE3_NAME), 600);
+      } catch (err) {
+        statusText.textContent = "Có lỗi xảy ra!";
+        alert("Đã xảy ra lỗi khi xử lý file:
+" + (err && err.message ? err.message : String(err)));
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
